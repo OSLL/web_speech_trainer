@@ -24,6 +24,7 @@ from app.localisation import *
 api_trainings = Blueprint('api_trainings', __name__)
 logger = get_root_logger()
 DATETIME_STR_FORMAT = r"%d.%m.%Y %H:%M:%S"
+MAX_PAGE_SIZE = 1000
 
 
 def request_filters():
@@ -452,8 +453,8 @@ def get_count_page() -> (dict, int):
     if not check_admin():
         filters['_consumer_key'] = session.get('consumer_key')
         filters['_owner_username'] = session.get('session_id')
-    if countItems < 1 or countItems > 100:
-        return {'message': 'count must be between 1 and 100'}, 400
+    if countItems < 1 or countItems > MAX_PAGE_SIZE:
+        return {'message': f'count must be between 1 and {MAX_PAGE_SIZE}'}, 400
     count = GetAllTrainingsFilterManager().count_page_with_filters(filters, countItems)
     result = {"count": count}
     return result, 200
@@ -543,7 +544,7 @@ def get_all_trainings() -> (dict, int):
     else:
         count_items = int(count_items)
 
-    if number_page < 0 or not 1 <= count_items <= 100:
+    if number_page < 0 or not 1 <= count_items <= MAX_PAGE_SIZE:
         return {'message': 'Invalid pagination'}, 400
     trainings = GetAllTrainingsFilterManager().query_with_filters(filters, number_page, count_items)
 
